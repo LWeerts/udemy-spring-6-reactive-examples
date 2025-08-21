@@ -5,9 +5,9 @@ import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.List;
 
 class PersonRepositoryImplTest {
 
@@ -90,7 +90,18 @@ class PersonRepositoryImplTest {
         Mono<Person> fionaMono = personRepository.findAll().filter(person -> person.getFirstName().equals("Fiona"))
                 .next();
 
-        fionaMono.subscribe(person -> System.out.println(person.getFirstName()));
+        Person fiona = fionaMono.block();
+        Person foundPerson = personRepository.getById(fiona.getId()).block();
+
+        assertEquals(fiona.getId(), foundPerson.getId());
+
+    }
+
+    @Test
+    void testGetByIdNotFound() {
+        Mono<Person> personMono = personRepository.getById(-1);
+
+        assertFalse(personMono.hasElement().block());
     }
 
     @Test
